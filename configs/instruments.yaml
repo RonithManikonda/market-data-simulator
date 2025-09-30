@@ -1,0 +1,17 @@
+port: "8080"
+instruments:
+  - id: "AAPL"
+    symbol: "AAPL"
+    order_book_depth: 10
+    tick_size: 0.01
+    min_quantity: 100
+  - id: "MSFT" 
+    symbol: "MSFT"
+    order_book_depth: 10
+    tick_size: 0.01
+    min_quantity: 100
+  - id: "GOOGL"
+    symbol: "GOOGL"
+    order_book_depth: 5
+    tick_size: 0.01
+    min_quantity: 10

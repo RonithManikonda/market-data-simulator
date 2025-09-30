@@ -1,0 +1,88 @@
+syntax = "proto3";
+
+package market_data;
+option go_package = "market-data-simulator/proto";
+
+// Service definition
+service MarketDataService {
+    rpc SubscribeToMarketData(stream SubscriptionRequest) returns (stream MarketDataMessage);
+}
+
+// Request message for subscription/unsubscription
+message SubscriptionRequest {
+    enum Action {
+        SUBSCRIBE = 0;
+        UNSUBSCRIBE = 1;
+    }
+    
+    Action action = 1;
+    string instrument_id = 2;
+}
+
+// Market data message that can be either snapshot or update
+message MarketDataMessage {
+    oneof data {
+        OrderBookSnapshot snapshot = 1;
+        IncrementalUpdate update = 2;
+        SubscriptionResponse response = 3;
+    }
+}
+
+// Response to subscription request
+message SubscriptionResponse {
+    enum Status {
+        SUCCESS = 0;
+        ERROR = 1;
+    }
+    
+    Status status = 1;
+    string message = 2;
+    string instrument_id = 3;
+}
+
+// Complete order book snapshot
+message OrderBookSnapshot {
+    string instrument_id = 1;
+    repeated OrderBookLevel bids = 2;
+    repeated OrderBookLevel asks = 3;
+    int64 sequence_number = 4;
+    int64 timestamp = 5;
+    bool is_clearing_snapshot = 6; // Used for unsubscribe
+}
+
+// Incremental update to order book
+message IncrementalUpdate {
+    enum UpdateType {
+        ADD = 0;
+        MODIFY = 1;
+        DELETE = 2;
+    }
+    
+    enum Side {
+        BID = 0;
+        ASK = 1;
+    }
+    
+    string instrument_id = 1;
+    UpdateType update_type = 2;
+    Side side = 3;
+    OrderBookLevel level = 4;
+    int64 sequence_number = 5;
+    int64 timestamp = 6;
+}
+
+// Price level in order book
+message OrderBookLevel {
+    double price = 1;
+    int64 quantity = 2;
+    int32 order_count = 3;
+}
+
+// Instrument configuration
+message InstrumentConfig {
+    string id = 1;
+    string symbol = 2;
+    int32 order_book_depth = 3;
+    double tick_size = 4;
+    double min_quantity = 5;
+}

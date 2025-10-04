@@ -9,12 +9,20 @@ type InstrumentConfig struct {
 	OrderBookDepth int     `yaml:"order_book_depth" json:"order_book_depth"`
 	TickSize       float64 `yaml:"tick_size" json:"tick_size"`
 	MinQuantity    int64   `yaml:"min_quantity" json:"min_quantity"`
+	InitialPrice   float64 `yaml:"initial_price" json:"initial_price"`
 }
 
 // ServerConfig holds server configuration
 type ServerConfig struct {
-	Port        string               `yaml:"port" json:"port"`
-	Instruments []InstrumentConfig   `yaml:"instruments" json:"instruments"`
+	Port       string `yaml:"port" json:"port"`
+	EventRate  int    `yaml:"event_rate" json:"event_rate"`
+	MaxClients int    `yaml:"max_clients" json:"max_clients"`
+}
+
+// Config holds the entire configuration
+type Config struct {
+	Server      ServerConfig       `yaml:"server" json:"server"`
+	Instruments []InstrumentConfig `yaml:"instruments" json:"instruments"`
 }
 
 // MarketEvent represents different types of market events

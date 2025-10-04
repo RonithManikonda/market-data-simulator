@@ -88,3 +88,15 @@ func (pl *PriceLevel) GetSnapshot() (float64, int64, int32) {
 	defer pl.mu.RUnlock()
 	return pl.Price, pl.TotalSize, pl.OrderCount
 }
+
+// GetAllOrders returns all orders at this price level
+func (pl *PriceLevel) GetAllOrders() []*Order {
+	pl.mu.RLock()
+	defer pl.mu.RUnlock()
+	
+	orders := make([]*Order, 0, pl.OrderCount)
+	for e := pl.Orders.Front(); e != nil; e = e.Next() {
+		orders = append(orders, e.Value.(*Order))
+	}
+	return orders
+}

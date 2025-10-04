@@ -1,17 +1,24 @@
-port: "8080"
+server:
+  port: "8080"
+  event_rate: 500  # events per second per instrument
+  max_clients: 1000
+
 instruments:
   - id: "AAPL"
     symbol: "AAPL"
     order_book_depth: 10
     tick_size: 0.01
     min_quantity: 100
-  - id: "MSFT" 
-    symbol: "MSFT"
+    initial_price: 150.00
+  - id: "MSFT"
+    symbol: "MSFT" 
     order_book_depth: 10
     tick_size: 0.01
     min_quantity: 100
+    initial_price: 300.00
   - id: "GOOGL"
     symbol: "GOOGL"
     order_book_depth: 5
     tick_size: 0.01
     min_quantity: 10
+    initial_price: 2500.00

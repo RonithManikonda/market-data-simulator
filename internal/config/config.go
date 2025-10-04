@@ -10,7 +10,7 @@ import (
 )
 
 // LoadConfig loads configuration from YAML file
-func LoadConfig(configPath string) (*types.ServerConfig, error) {
+func LoadConfig(configPath string) (*types.Config, error) {
 	// Check if file exists
 	if _, err := os.Stat(configPath); os.IsNotExist(err) {
 		return nil, fmt.Errorf("config file does not exist: %s", configPath)
@@ -23,7 +23,7 @@ func LoadConfig(configPath string) (*types.ServerConfig, error) {
 	}
 
 	// Parse YAML
-	var config types.ServerConfig
+	var config types.Config
 	if err := yaml.Unmarshal(data, &config); err != nil {
 		return nil, fmt.Errorf("failed to parse config file: %w", err)
 	}
@@ -37,9 +37,17 @@ func LoadConfig(configPath string) (*types.ServerConfig, error) {
 }
 
 // validateConfig validates the loaded configuration
-func validateConfig(config *types.ServerConfig) error {
-	if config.Port == "" {
-		return fmt.Errorf("port is required")
+func validateConfig(config *types.Config) error {
+	if config.Server.Port == "" {
+		return fmt.Errorf("server port is required")
+	}
+
+	if config.Server.EventRate <= 0 {
+		return fmt.Errorf("server event_rate must be positive")
+	}
+
+	if config.Server.MaxClients <= 0 {
+		return fmt.Errorf("server max_clients must be positive")
 	}
 
 	if len(config.Instruments) == 0 {
@@ -62,6 +70,9 @@ func validateConfig(config *types.ServerConfig) error {
 		}
 		if instrument.MinQuantity <= 0 {
 			return fmt.Errorf("instrument[%d]: MinQuantity must be positive", i)
+		}
+		if instrument.InitialPrice <= 0 {
+			return fmt.Errorf("instrument[%d]: InitialPrice must be positive", i)
 		}
 	}
 
